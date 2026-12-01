@@ -37,3 +37,29 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Last ned og les begge Södra-prislistene
+        run: |
+          mkdir downloaded
+          base=https://knutmelum.github.io/prisdatabase/originaler
+          for id in SODGTL263 SODTTL263; do
+            curl --fail --silent --show-error --location --retry 3 "$base/$id.pdf" -o "downloaded/$id.pdf"
+          done
+          python -m pip install pypdf
+          python - <<'PY'
+          from pypdf import PdfReader
+
+          for code, expected_pages in [('SODGTL263', 3), ('SODTTL263', 4)]:
+              pdf = PdfReader(f'downloaded/{code}.pdf')
+              text = pdf.pages[0].extract_text()
+              assert len(pdf.pages) == expected_pages, code
+              assert code in text and 'Toppdiameter' in text, code
+              print(f'{code}: {len(pdf.pages)} sider, lesbar pristabell på side 1')
+          PY
