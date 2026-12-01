@@ -1,0 +1,139 @@
+﻿<!doctype html>
+<html lang="nb"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tømmermarked | Prisdatabase</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4ef;color:#17251c;font:16px system-ui,sans-serif}header{background:#17372b;color:#fff;padding:42px max(24px,calc((100vw - 1200px)/2));border-bottom:5px solid #bdb16c}h1{font:clamp(36px,6vw,60px) Georgia,serif;margin:0}header p{margin:12px 0 0;color:#e0ece3}main{max-width:1248px;margin:24px auto;padding:0 24px}.filters{display:flex;flex-wrap:wrap;gap:12px;background:white;padding:16px;border:1px solid #d0d9ce;border-radius:10px}label{font-size:13px;font-weight:650;display:grid;gap:6px;flex:1 1 160px}select{background:#f5f7f3;border:1px solid #a3b3a5;padding:9px;border-radius:5px;color:inherit;font:inherit}.scroll{overflow:auto;background:white;border:1px solid #d0d9ce;border-radius:10px}table{border-collapse:collapse;width:100%;min-width:910px;font-size:14px}th,td{padding:12px;text-align:left;border-bottom:1px solid #e4e9e3}th{background:#e3ebe1}td:nth-child(6){font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}a{color:#22573b}small{color:#456054}td small{display:block;margin-top:3px}
+.trends{margin-bottom:26px}.trends h2{margin-bottom:6px}.trends>p{margin-top:6px}.trend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}.trend-card{padding:16px;background:#fff;border:1px solid #d0d9ce;border-radius:10px}.trend-card h3,.latest{margin:0 0 6px}.latest{font-weight:650}.trend-card canvas{display:block;width:100%;height:auto}.trend-source,.trend-card details{font-size:14px;color:#456054}.trend-card summary{cursor:pointer}
+.trend-legend{display:flex;flex-wrap:wrap;gap:8px 12px;list-style:none;padding:0;font-size:13px}.trend-legend li{border-left:4px solid;padding-left:6px}.trend-card details li{margin:5px 0}</style>
+<header><h1>Tømmermarked</h1><p>Innkjøpspriser for gran og furu i Sverige</p></header>
+<main><section class="trends" aria-labelledby="trend-title">
+<h2 id="trend-title">Prisutvikling for sagtømmer</h2>
+<p>24 cm toppdiameter · klasse 1 · SEK/m³fub</p>
+<div class="trend-grid" id="trend-grid"></div>
+<p class="trend-source">Én region per kjøper. Mellanskog priser klasse 1-gran sammen med klasse 2. Punktene viser virkningsdatoer. Holmens siste punkt er fra en liste med uavklart nåværende gyldighet.</p>
+<p class="trend-source">Sveaskogs granserie stopper i desember 2025. I mai 2026 ble gran klasse 1 og 2 slått sammen i prislisten. Södra og Norra Skog mangler eldre originaler som kan sammenlignes på dette grunnlaget.</p>
+</section><div class="filters" id="filters"></div><p id="count" aria-live="polite"></p>
+<div class="scroll" tabindex="0" aria-label="Pristabell"><table><thead><tr><th>Kjøper og område</th><th>Treslag</th><th>Diameter (cm)</th><th>Kvalitet</th><th>Dato / måned</th><th>Pris</th><th>Grunnlag</th><th>Kilde</th></tr></thead><tbody id="rows"></tbody></table></div></main>
+<script type="application/json" id="prices">__PRICE_DATA__</script>
+<script>
+const prices = JSON.parse(document.querySelector('#prices').textContent);
+const regions = [
+ ['Stora Enso','Västra Götaland','#216858','22–25','21–25'],
+ ['Mellanskog','Södermanland','#a05022','24–<28','24–<28'],
+ ['SCA','Hälsingland','#355e9d','24–<26','24–<26'],
+ ['Holmen','Kalix / Piteå / Skellefteå m.fl.','#793d79','24–','24–'], ['Sveaskog','Svealand / Södra Norrland','#786018','24','24']
+];
+const dateFormat = new Intl.DateTimeFormat('nb-NO',{month:'short',year:'2-digit',timeZone:'UTC'});
+const start = Date.UTC(2025,1,1);
+const end = Math.max(Date.UTC(2026,11,1),...prices.filter(r => r.type !== 'Rapportmåned').map(r => Date.parse(r.date)));
+const x = d => 63 + 540*(d-start)/(end-start);
+const y = p => 240 - 210*(p-500)/900;
+for (const species of ['Gran','Furu']) {
+ const card = document.createElement('article');
+ card.className = 'trend-card';
+ card.innerHTML = '<h3></h3><canvas width="640" height="285" role="img"></canvas><ul class="trend-legend"></ul><details><summary>Vis priser og originalkilder</summary><ul></ul></details>';
+ card.querySelector('h3').textContent = species;
+ const canvas = card.querySelector('canvas');
+ canvas.setAttribute('aria-label',species + ', listepriser i SEK/m³fub. Alle verdier står under grafen.');
+ const ctx = canvas.getContext('2d');
+ ctx.font = '16px system-ui';
+ ctx.fillStyle = '#365245';
+ for(let p=500;p<=1400;p+=150){
+   ctx.fillText(p,9,y(p)+5);
+   ctx.strokeStyle='#dce6dd';
+   ctx.beginPath();ctx.moveTo(63,y(p));ctx.lineTo(603,y(p));ctx.stroke();
+ }
+ ctx.textAlign='center';
+ for(let i=0;i<6;i++){
+   const d=start+(end-start)*i/5;
+   ctx.fillText(dateFormat.format(d),x(d),269);
+ }
+ for(const [buyer,area,color,gran,furu] of regions){
+   const quality=buyer==='Mellanskog'&&species==='Gran'?'1–2':'1';
+   const series=prices.filter(r=>r.buyer===buyer&&r.area===area&&r.species===species&&
+     r.quality===quality&&(r.diameter===(species==='Gran'?gran:furu)||(buyer==='Sveaskog'&&species==='Furu'&&r.diameter==='24–27,9'))&&r.unit==='SEK/m³fub'&&r.type!=='Rapportmåned')
+     .sort((a,b)=>a.date.localeCompare(b.date));
+   if(series.length<2||new Set(series.map(r=>r.basis)).size!==1) continue;
+   const delta=series.at(-1).price-series[0].price;
+   const label=document.createElement('li');
+   label.style.borderColor=color;
+   label.textContent=buyer+' · '+(delta>0?'+':'')+delta+(buyer==='Holmen'?' (historisk)':'');
+   card.querySelector('.trend-legend').append(label);
+   ctx.fillStyle=ctx.strokeStyle=color;
+   ctx.lineWidth=3;
+   ctx.beginPath();
+   series.forEach((r,i)=>{
+     const at=x(Date.parse(r.date));
+     if(i) ctx.lineTo(at,y(series[i-1].price));
+     if(i) ctx.lineTo(at,y(r.price)); else ctx.moveTo(at,y(r.price));
+   });
+   ctx.stroke();
+   for(const r of series){
+     ctx.beginPath();ctx.arc(x(Date.parse(r.date)),y(r.price),4.5,0,2*Math.PI);ctx.fill();
+     const li=document.createElement('li');
+     li.textContent=[buyer,area,r.date,r.price+' SEK/m³fub',r.diameter+' cm, kl. '+quality].join(' · ')+' · ';
+     const a=document.createElement('a');
+     a.href=r.url+'#page='+r.page;
+     a.textContent=r.list;
+     li.append(a);
+     card.querySelector('details ul').append(li);
+   }
+ }
+ document.getElementById('trend-grid').append(card);
+}
+
+const fields = {type:'Datagrunnlag', buyer:'Kjøper', area:'Område', species:'Treslag', diameter:'Diameter (cm)'};
+const controls = {};
+const filters = document.getElementById('filters');
+for (const [key, caption] of Object.entries(fields)) {
+  const label = document.createElement('label');
+  label.textContent = caption;
+  const select = document.createElement('select');
+  controls[key] = select;
+  select.add(new Option('Alle', ''));
+  for (const item of [...new Set(prices.map(row => row[key]))].sort((a,b) => a.localeCompare(b,'nb',{numeric:true}))) {
+    select.add(new Option(item, item));
+  }
+  select.addEventListener('change', render);
+  label.append(select);
+  filters.append(label);
+}
+controls.type.value = 'Prisliste';
+function render() {
+  const matching = prices.filter(row => Object.entries(controls).every(([key, select]) => !select.value || row[key] === select.value));
+  matching.sort((a,b) => b.date.localeCompare(a.date) || a.buyer.localeCompare(b.buyer));
+  document.getElementById('count').textContent = matching.length + ' prisrader';
+  const body = document.getElementById('rows');
+  body.replaceChildren();
+  for (const row of matching) {
+    const tr = body.insertRow();
+    const values = [row.buyer + ' · ' + row.area,row.species,row.diameter,row.quality,row.date,
+      new Intl.NumberFormat('nb-NO').format(row.price) + ' ' + row.unit,row.basis];
+    for (const value of values) tr.insertCell().textContent = value;
+    const details = tr.cells[6].appendChild(document.createElement('small'));
+    details.textContent = [row.length_cm ? row.length_cm + ' cm lengde' : '', row.note].filter(Boolean).join(' · ');
+    const source = tr.insertCell();
+    if (row.url) {
+      const link = document.createElement('a');
+      link.href = row.url + '#page=' + row.page;
+      link.textContent = row.list;
+      source.append(link);
+      if (row.url.startsWith('originaler/')) {
+        const download = document.createElement('a');
+        download.href = row.url;
+        download.download = '';
+        download.textContent = 'Last ned PDF';
+        download.setAttribute('aria-label', 'Last ned PDF ' + row.list);
+        source.append(document.createTextNode(' · '), download);
+      }
+    } else {
+      source.textContent = row.list + ' · PDF-side ' + row.page;
+    }
+  }
+}
+render();
+</script></html>
+
+
+
+
