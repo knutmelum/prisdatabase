@@ -11420,5 +11420,41 @@
     "page": 1,
     "length_cm": null,
     "note": "Historisk liste. Medlemspremie 30 SEK/m³fub er ikke inkludert."
+  },
+  {
+    "buyer": "Sveaskog",
+    "area": "Norrbotten / Västerbotten",
+    "list": "144",
+    "date": "2026-05-12",
+    "url": "https://www.sveaskog.se/globalassets/skogsagare/2026/virkesprislista-144-nb-vb-2605-matris.pdf",
+    "basis": "Avverkningsuppdrag · ved bilvei",
+    "diameter": "24",
+    "species": "Gran",
+    "quality": "1–2,8",
+    "price": 865,
+    "unit": "SEK/m³fub",
+    "type": "Prisliste",
+    "checked": "2026-12-04",
+    "page": 3,
+    "length_cm": null,
+    "note": "Grunnpris ved 240 mm før lengdekorreksjon og trekk. Se side 4 for vilkår."
+  },
+  {
+    "buyer": "Sveaskog",
+    "area": "Norrbotten / Västerbotten",
+    "list": "144",
+    "date": "2026-05-12",
+    "url": "https://www.sveaskog.se/globalassets/skogsagare/2026/virkesprislista-144-nb-vb-2605-matris.pdf",
+    "basis": "Avverkningsuppdrag · ved bilvei",
+    "diameter": "24",
+    "species": "Furu",
+    "quality": "1",
+    "price": 880,
+    "unit": "SEK/m³fub",
+    "type": "Prisliste",
+    "checked": "2026-12-04",
+    "page": 2,
+    "length_cm": null,
+    "note": "Grunnpris ved 240 mm før lengdekorreksjon og trekk. Se side 4 for vilkår."
   }
 ]
