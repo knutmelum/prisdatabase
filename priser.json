@@ -11456,5 +11456,41 @@
     "page": 2,
     "length_cm": null,
     "note": "Grunnpris ved 240 mm før lengdekorreksjon og trekk. Se side 4 for vilkår."
+  },
+  {
+    "buyer": "SCA",
+    "area": "Mitt kust",
+    "list": "BL26-04",
+    "date": "2026-10-26",
+    "url": "https://www.sca.com/siteassets/skog/salja-virke/virkesprislistor/oktober-2026/sca-prislista-leveransvirke-mitt-kust.pdf",
+    "basis": "Leveransvirke · ved bilvei",
+    "diameter": "24–<26",
+    "species": "Gran",
+    "quality": "1",
+    "price": 770,
+    "unit": "SEK/m³fub",
+    "type": "Prisliste",
+    "checked": "2026-12-09",
+    "page": 3,
+    "length_cm": null,
+    "note": "Grunnpris før lengdekorreksjon og trekk på 1,63 SEK/m³fub (side 8)."
+  },
+  {
+    "buyer": "SCA",
+    "area": "Mitt kust",
+    "list": "BL26-04",
+    "date": "2026-10-26",
+    "url": "https://www.sca.com/siteassets/skog/salja-virke/virkesprislistor/oktober-2026/sca-prislista-leveransvirke-mitt-kust.pdf",
+    "basis": "Leveransvirke · ved bilvei",
+    "diameter": "24–<26",
+    "species": "Furu",
+    "quality": "1",
+    "price": 800,
+    "unit": "SEK/m³fub",
+    "type": "Prisliste",
+    "checked": "2026-12-09",
+    "page": 2,
+    "length_cm": null,
+    "note": "Grunnpris før lengdekorreksjon og trekk på 1,63 SEK/m³fub (side 8)."
   }
 ]
